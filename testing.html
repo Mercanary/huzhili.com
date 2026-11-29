@@ -1,0 +1,56 @@
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1&display=swap" rel="stylesheet">
+
+<style>
+    .shippori {
+    font-family: "Shippori Mincho B1";
+    }
+    .background-video {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100vh;
+        object-fit: cover;
+        opacity: 0.5;
+        filter: brightness(50%);
+        z-index: -1;
+        transition: opacity 1s ease;
+    }
+    .background-video.hidden {
+        opacity: 0;
+        pointer-events: none;
+    }
+    body.text-black {
+            color: black;
+    }
+    #remove-video {
+        cursor: pointer;
+    }
+    body {
+        font-family: 'Shippori Mincho B1', serif;
+        text-align: center;
+        margin-top: 48px;
+        color: white;
+        transition: color 1s ease;    
+    }
+    h1 {
+        font-size: 48px;
+        margin-bottom: 5px;
+    }
+    h2 {
+        font-size: 24px;
+        margin-top: 0px;
+    }
+
+</style>
+
+<video class="background-video" autoplay muted loop playsinline>
+    <source src="Florida.mp4" type="video/mp4">
+</video>
+<h1>Mat<span id="remove-video">t</span>eo Hu</h1>
+<h2>Also known as: 胡知禮</h2>
+<script>
+document.getElementById("remove-video").addEventListener("click", function() {
+    document.querySelector(".background-video").classList.add("hidden");
+    document.body.classList.add("text-black");
+});</script>

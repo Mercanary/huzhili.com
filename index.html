@@ -1,0 +1,735 @@
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #d8d2c4;
+            color: black;
+            font-family: "Shippori Mincho B1", serif;
+            overflow-y: auto;
+        }
+
+        /* =========================
+           BLACK INTRO SCREEN
+        ========================= */
+
+        #intro {
+            position: fixed;
+            inset: 0;
+            background: black;
+            z-index: 1000;
+            cursor: pointer;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #intro-text {
+            color: white;
+            font-size: 18px;
+            opacity: 0.7;
+        }
+
+
+        /* =========================
+           FLASH OBJECT
+        ========================= */
+
+        #flash-object {
+            position: fixed;
+            left: 50%;
+            top: 50%;
+
+            width: 90px;
+            height: 150px;
+
+            transform: translate(-50%, -50%) scale(0.8);
+
+            background: #222;
+            border-radius: 12px;
+
+            opacity: 0;
+            z-index: 1001;
+
+            box-shadow:
+                0 0 20px rgba(255, 255, 255, 0.2),
+                inset 0 0 10px rgba(255, 255, 255, 0.1);
+        }
+
+        /* Small top section */
+        #flash-object::before {
+            content: "";
+
+            position: absolute;
+            top: -20px;
+            left: 15px;
+
+            width: 60px;
+            height: 25px;
+
+            background: #333;
+            border-radius: 6px 6px 2px 2px;
+        }
+
+        /* Bright indicator */
+        #flash-object::after {
+            content: "";
+
+            position: absolute;
+            top: 25px;
+            left: 50%;
+
+            width: 12px;
+            height: 12px;
+
+            transform: translateX(-50%);
+
+            background: white;
+            border-radius: 50%;
+
+            box-shadow: 0 0 20px white;
+        }
+
+
+        /* =========================
+           WHITE FLASH
+        ========================= */
+
+        #flash {
+            position: fixed;
+            inset: 0;
+
+            background: white;
+
+            opacity: 0;
+            pointer-events: none;
+
+            z-index: 1002;
+        }
+
+
+        /* =========================
+           CONTENT
+        ========================= */
+
+        #content {
+            opacity: 0;
+            position: relative;
+            z-index: 1;
+            margin-top: 100px;
+        }
+
+        #content h1 {
+            margin-top: 0;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 48px;
+            margin-top: 48px;
+            margin-bottom: 5px;
+        }
+
+        h2 {
+            text-align: center;
+            font-size: 24px;
+            margin-top: 0;
+        }
+
+
+        /* =========================
+           ANIMATIONS
+        ========================= */
+
+        #flash-object.appear {
+            animation: objectAppear 0.5s ease-out forwards;
+        }
+
+        #flash-object.disappear {
+            animation: objectDisappear 0.15s forwards;
+        }
+
+        #flash.fire {
+            animation: flashEffect 2.5s linear forwards;
+        }
+
+        #content.show {
+            animation: contentAppear 1s ease-out forwards;
+        }
+
+
+        @keyframes objectAppear {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.8);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        @keyframes objectDisappear {
+            from {
+                opacity: 1;
+            }
+
+            to {
+                opacity: 0;
+            }
+        }
+
+        @keyframes flashEffect {
+            0% {
+                opacity: 0;
+            }
+
+            5% {
+                opacity: 1;
+            }
+
+            20% {
+                opacity: 1;
+            }
+
+            100% {
+                opacity: 0;
+            }
+        }
+
+        @keyframes contentAppear {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* =========================
+           TOP BAR (HOME / ABOUT)
+        =========================== */
+
+        #top-bar {
+            position: fixed;
+            left: 0;
+            right: 0;
+            top: 0;
+            height: 60px;
+            background: #222;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 32px;
+            z-index: 600;
+            font-size: 18px;
+            letter-spacing: 2px;
+            border-bottom: 3px solid #555;
+            transition: background 0.3s ease;
+        }
+
+        #top-bar:hover {
+            background: #333;
+        }
+
+        #top-bar .logo {
+            cursor: pointer;
+        }
+
+        #top-bar .btn-about {
+            background: transparent;
+            color: white;
+            border: 2px solid white;
+            padding: 8px 24px;
+            font-family: "Shippori Mincho B1", serif;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        #top-bar .btn-about:hover {
+            background: white;
+            color: black;
+        }
+
+        /* =========================
+           BOTTOM BAR (BUSINESS)
+        =========================== */
+
+        #bottom-bar {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 90px;
+            background: #222;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            z-index: 500;
+            font-size: 20px;
+            letter-spacing: 2px;
+            border-top: 3px solid #555;
+            transition: background 0.3s ease;
+        }
+
+        #bottom-bar:hover {
+            background: #333;
+        }
+
+        /* =========================
+           FADE-TO-BLACK OVERLAY
+        =========================== */
+
+        #fade-overlay {
+            position: fixed;
+            inset: 0;
+            background: black;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 9999;
+            transition: opacity 0.8s ease;
+        }
+
+        /* =========================
+           BUSINESS SECTION
+        =========================== */
+
+        #business-section {
+            position: relative;
+            z-index: 1;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.8s ease, pointer-events 0.8s ease;
+            margin-top: 0;
+            padding-top: 100px;
+            padding-right: 20px;
+            padding-bottom: 100px;
+            padding-left: 20px;
+            text-align: center;
+            color: black;
+        }
+
+        #business-section.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        #business-section h1 {
+            font-size: 56px;
+            margin-top: 0;
+            margin-bottom: 16px;
+        }
+
+        #business-section p {
+            font-size: 22px;
+            max-width: 700px;
+            margin: 0 auto 32px auto;
+            line-height: 1.6;
+        }
+
+        .btn-back {
+            display: inline-block;
+            margin-top: 24px;
+            padding: 14px 36px;
+            background: black;
+            color: white;
+            text-decoration: none;
+            font-family: "Shippori Mincho B1", serif;
+            font-size: 18px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.3s ease, transform 0.2s ease;
+        }
+
+        .btn-back:hover {
+            background: #333;
+            transform: scale(1.05);
+        }
+
+        /* =========================
+           ABOUT SECTION
+        =========================== */
+
+        #about-section {
+            position: relative;
+            z-index: 1;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.8s ease, pointer-events 0.8s ease;
+            margin-top: -340px;
+            padding-top: 60px;
+            padding-right: 20px;
+            padding-bottom: 60px;
+            padding-left: 20px;
+            text-align: center;
+            color: black;
+        }
+
+        #about-section.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        #about-section h1 {
+            font-size: 56px;
+            margin-top: 0;
+            margin-bottom: 16px;
+        }
+
+        #about-section p {
+            font-size: 22px;
+            max-width: 700px;
+            margin: 0 auto 32px auto;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+
+
+<body>
+
+    <!-- BLACK SCREEN -->
+    <div id="intro">
+        <div id="intro-text">
+            Click anywhere
+        </div>
+    </div>
+
+
+    <!-- TEMPORARY FLASH OBJECT -->
+    <div id="flash-object"></div>
+
+
+    <!-- WHITE FLASH -->
+    <div id="flash"></div>
+
+
+    <!-- TOP BAR (HOME / ABOUT) -->
+    <header id="top-bar">
+        <div class="logo" id="btn-home">Home</div>
+        <button class="btn-about" id="btn-about">About Me</button>
+    </header>
+
+
+    <!-- FADE-TO-BLACK OVERLAY -->
+    <div id="fade-overlay"></div>
+
+
+    <!-- ACTUAL WEBSITE -->
+    <main id="content">
+
+        <h1>Matteo Hu</h1>
+
+        <h2 style="text-align: center;">
+            Welcome to my website.
+        </h2>
+
+    </main>
+
+    <!-- BOTTOM BAR (LEADS TO BUSINESS SECTION) -->
+    <div id="bottom-bar" title="Go to Business section">
+        <span>Business</span>
+    </div>
+
+    <!-- BUSINESS SECTION -->
+    <section id="business-section">
+        <h1>Business</h1>
+        <p>
+            Welcome to the business section of my website.
+        </p>
+        <a href="#" class="btn-back" id="btn-back">Back to Home</a>
+    </section>
+
+    <!-- ABOUT SECTION -->
+    <section id="about-section">
+        <h1>About Me</h1>
+        <p>
+            I'm Matteo Hu, also known as Mercanary, or 胡知禮. Welcome to the about section of my website.
+        </p>
+        <p>
+            (placeholders)background        </p>
+        <p>
+            (placeholders)skills
+        </p>
+        <p>
+            (placeholders)currently working on
+        </p>
+        <a href="#" class="btn-back" id="btn-back-about">Back to Home</a>
+    </section>
+
+
+    <audio id="click-sound" src="click.mp3"></audio>
+
+    <script>
+
+        /* =========================
+           DEVELOPER AUDIO TOGGLE
+        ========================= */
+        // Set to false to disable click sound during development
+        const DEV_AUDIO_ENABLED = true;
+
+        const intro = document.getElementById("intro");
+        const object = document.getElementById("flash-object");
+        const flash = document.getElementById("flash");
+        const content = document.getElementById("content");
+
+        const clickSound = document.getElementById("click-sound");
+
+        intro.addEventListener("click", function () {
+
+            /* Prevent clicking again */
+            intro.style.pointerEvents = "none";
+
+            /* Make the object appear */
+            object.classList.add("appear");
+
+            /* Play sound slightly before object disappears */
+            setTimeout(function () {
+                /* Play click sound (respects dev audio toggle) */
+                if (DEV_AUDIO_ENABLED) {
+                    clickSound.currentTime = 0;
+                    clickSound.play();
+                }
+            }, 850);
+
+            /* Make the object disappear */
+            setTimeout(function () {
+                object.classList.add("disappear");
+            }, 900);
+
+            /* BIG WHITE FLASH */
+            setTimeout(function () {
+                intro.style.display = "none";
+                flash.classList.add("fire");
+            }, 1000);
+
+            /* Reveal website */
+            setTimeout(function () {
+                content.classList.add("show");
+            }, 2200);
+
+
+            /* Make the object disappear */
+            setTimeout(function () {
+                object.classList.add("disappear");
+            }, 900);
+
+
+            /* BIG WHITE FLASH */
+            setTimeout(function () {
+                flash.classList.add("fire");
+            }, 1000);
+
+
+            /* Reveal website */
+            setTimeout(function () {
+                content.classList.add("show");
+            }, 2200);
+
+        });
+
+    /* =========================
+       BOTTOM BAR → BUSINESS
+    =========================== */
+
+    const bottomBar = document.getElementById("bottom-bar");
+    const businessSection = document.getElementById("business-section");
+    const fadeOverlay = document.getElementById("fade-overlay");
+    const btnBack = document.getElementById("btn-back");
+
+    let isOnBusiness = false;
+
+    function goToBusiness() {
+        if (isOnBusiness) return;
+        isOnBusiness = true;
+        isOnAbout = false;
+        window.scrollTo(0, 0);
+
+        /* Fade to black */
+        fadeOverlay.style.opacity = "1";
+
+        /* After fade completes, switch content */
+        setTimeout(function () {
+            content.style.display = "none";
+            /* Hide about section instantly since screen is fully black */
+            aboutSection.style.transition = "none";
+            aboutSection.classList.remove("visible");
+            businessSection.classList.add("visible");
+            /* Restore transition for future fade-ins */
+            requestAnimationFrame(function () {
+                aboutSection.style.transition = "";
+            });
+        }, 800);
+
+        /* Fade back in from black */
+        setTimeout(function () {
+            fadeOverlay.style.opacity = "0";
+        }, 800);
+    }
+
+    function goBackHome() {
+        if (!isOnBusiness) return;
+        isOnBusiness = false;
+        window.scrollTo(0, 0);
+
+        /* Fade to black */
+        fadeOverlay.style.opacity = "1";
+
+        /* After fade completes, switch content */
+        setTimeout(function () {
+            /* Screen is fully black; hide section instantly without fade-out */
+            businessSection.style.transition = "none";
+            businessSection.classList.remove("visible");
+            content.style.display = "";
+            /* Restore transition for future fade-ins */
+            requestAnimationFrame(function () {
+                businessSection.style.transition = "";
+            });
+        }, 800);
+
+        /* Fade back in from black */
+        setTimeout(function () {
+            fadeOverlay.style.opacity = "0";
+        }, 800);
+    }
+
+    bottomBar.addEventListener("click", goToBusiness);
+    btnBack.addEventListener("click", function (e) {
+        e.preventDefault();
+        goBackHome();
+    });
+
+    /* =========================
+       TOP BAR → ABOUT
+    =========================== */
+
+    const topBar = document.getElementById("top-bar");
+    const btnAbout = document.getElementById("btn-about");
+    const aboutSection = document.getElementById("about-section");
+    const btnBackAbout = document.getElementById("btn-back-about");
+
+    let isOnAbout = false;
+
+    function goToAbout() {
+        if (isOnAbout) return;
+        isOnAbout = true;
+        isOnBusiness = false;
+        window.scrollTo(0, 0);
+
+        /* Fade to black */
+        fadeOverlay.style.opacity = "1";
+
+        /* After fade completes, switch content */
+        setTimeout(function () {
+            content.style.display = "none";
+            /* Hide business section instantly since screen is fully black */
+            businessSection.style.transition = "none";
+            businessSection.classList.remove("visible");
+            aboutSection.classList.add("visible");
+            /* Restore transition for future fade-ins */
+            requestAnimationFrame(function () {
+                businessSection.style.transition = "";
+            });
+        }, 800);
+
+        /* Fade back in from black */
+        setTimeout(function () {
+            fadeOverlay.style.opacity = "0";
+        }, 800);
+    }
+
+    function goBackHomeFromAbout() {
+        if (!isOnAbout) return;
+        isOnAbout = false;
+        window.scrollTo(0, 0);
+
+        /* Fade to black */
+        fadeOverlay.style.opacity = "1";
+
+        /* After fade completes, switch content */
+        setTimeout(function () {
+            /* Screen is fully black; hide section instantly without fade-out */
+            aboutSection.style.transition = "none";
+            aboutSection.classList.remove("visible");
+            content.style.display = "";
+            /* Restore transition for future fade-ins */
+            requestAnimationFrame(function () {
+                aboutSection.style.transition = "";
+            });
+        }, 800);
+
+        /* Fade back in from black */
+        setTimeout(function () {
+            fadeOverlay.style.opacity = "0";
+        }, 800);
+    }
+
+    btnAbout.addEventListener("click", goToAbout);
+    btnBackAbout.addEventListener("click", function (e) {
+        e.preventDefault();
+        goBackHomeFromAbout();
+    });
+
+    /* =========================
+       TOP BAR HOME → HOME
+    =========================== */
+
+    const btnHome = document.getElementById("btn-home");
+
+    function goHome() {
+        if (!isOnBusiness && !isOnAbout) return;
+        window.scrollTo(0, 0);
+
+        /* Fade to black */
+        fadeOverlay.style.opacity = "1";
+
+        /* After fade completes, switch content */
+        setTimeout(function () {
+            /* Screen is fully black; hide sections instantly without fade-out */
+            businessSection.style.transition = "none";
+            aboutSection.style.transition = "none";
+            businessSection.classList.remove("visible");
+            aboutSection.classList.remove("visible");
+            content.style.display = "";
+            /* Restore transitions for future fade-ins */
+            requestAnimationFrame(function () {
+                businessSection.style.transition = "";
+                aboutSection.style.transition = "";
+            });
+        }, 800);
+
+        /* Fade back in from black */
+        setTimeout(function () {
+            fadeOverlay.style.opacity = "0";
+        }, 800);
+
+        isOnBusiness = false;
+        isOnAbout = false;
+    }
+
+    btnHome.addEventListener("click", goHome);
+
+    </script>
+
+</body>
+
+</html>
