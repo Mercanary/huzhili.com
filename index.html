@@ -268,6 +268,63 @@
         }
 
         /* =========================
+           GAMES DROPDOWN MENU
+        =========================== */
+
+        #top-bar .dropbtn {
+            background: transparent;
+            color: white;
+            border: 2px solid white;
+            padding: 8px 24px;
+            font-family: "Shippori Mincho B1", serif;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        #top-bar .dropbtn:hover {
+            background: white;
+            color: black;
+        }
+
+        #top-bar .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        #top-bar .dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 100%;
+            background: #222;
+            min-width: 160px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+            z-index: 700;
+            border-top: 3px solid #555;
+        }
+
+        #top-bar .dropdown-content a {
+            color: white;
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            text-align: left;
+            font-family: "Shippori Mincho B1", serif;
+            font-size: 16px;
+            border-bottom: 1px solid #333;
+        }
+
+        #top-bar .dropdown-content a:hover {
+            background: #333;
+        }
+
+        #top-bar .dropdown:hover .dropdown-content {
+            display: block;
+        }
+
+        /* =========================
            BOTTOM BAR (BUSINESS)
         =========================== */
 
@@ -401,6 +458,56 @@
             margin: 0 auto 32px auto;
             line-height: 1.6;
         }
+
+        /* =========================
+           RPG GAME SECTION
+        =========================== */
+
+        #game-section {
+            position: relative;
+            z-index: 1;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.8s ease, pointer-events 0.8s ease;
+            margin-top: 0;
+            padding-top: 100px;
+            padding-right: 20px;
+            padding-bottom: 100px;
+            padding-left: 20px;
+            text-align: center;
+            color: black;
+        }
+
+        #game-section.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        #game-section h1 {
+            font-size: 56px;
+            margin-top: 0;
+            margin-bottom: 24px;
+        }
+
+        #game-section .btn-back {
+            display: inline-block;
+            margin-top: 24px;
+            padding: 14px 36px;
+            background: black;
+            color: white;
+            text-decoration: none;
+            font-family: "Shippori Mincho B1", serif;
+            font-size: 18px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.3s ease, transform 0.2s ease;
+        }
+
+        #game-section .btn-back:hover {
+            background: #333;
+            transform: scale(1.05);
+        }
+
     </style>
 </head>
 
@@ -423,10 +530,16 @@
     <div id="flash"></div>
 
 
-    <!-- TOP BAR (HOME / ABOUT) -->
+    <!-- TOP BAR (HOME / ABOUT / GAMES) -->
     <header id="top-bar">
         <div class="logo" id="btn-home">Home</div>
         <button class="btn-about" id="btn-about">About Me</button>
+        <div class="dropdown">
+            <button class="dropbtn">Games</button>
+            <div class="dropdown-content">
+                <a href="#" class="dropdown-item" id="menu-rpg">RPG</a>
+            </div>
+        </div>
     </header>
 
 
@@ -474,6 +587,15 @@
             (placeholders)currently working on
         </p>
         <a href="#" class="btn-back" id="btn-back-about">Back to Home</a>
+    </section>
+
+    <!-- RPG GAME SECTION -->
+    <section id="game-section">
+        <h1>RPG Game</h1>
+        <div id="game-output" style="text-align:left; max-width:700px; margin:0 auto 24px auto; font-family:monospace; font-size:16px; line-height:1.6; white-space:pre-wrap;"></div>
+        <input type="text" id="game-input" placeholder="Type your action..." style="padding:10px; font-size:16px; width:70%; max-width:500px;">
+        <button id="game-submit" style="padding:10px 24px; font-size:16px; font-family:'Shippori Mincho B1', serif; cursor:pointer;">Go</button>
+        <a href="#" class="btn-back" id="btn-back-game">Back to Home</a>
     </section>
 
 
@@ -628,6 +750,7 @@
     const btnBackAbout = document.getElementById("btn-back-about");
 
     let isOnAbout = false;
+    let isOnGame = false;
 
     function goToAbout() {
         if (isOnAbout) return;
@@ -655,6 +778,108 @@
         setTimeout(function () {
             fadeOverlay.style.opacity = "0";
         }, 800);
+    }
+
+    /* =========================
+       TOP BAR → GAME (RPG)
+    =========================== */
+
+    const btnGame = document.getElementById("menu-rpg");
+    const gameSection = document.getElementById("game-section");
+    const btnBackGame = document.getElementById("btn-back-game");
+    const gameOutput = document.getElementById("game-output");
+    const gameInput = document.getElementById("game-input");
+    const gameSubmit = document.getElementById("game-submit");
+
+    function goToGame() {
+        if (isOnGame) return;
+        isOnGame = true;
+        isOnAbout = false;
+        isOnBusiness = false;
+        window.scrollTo(0, 0);
+
+        /* Fade to black */
+        fadeOverlay.style.opacity = "1";
+
+        /* After fade completes, switch content */
+        setTimeout(function () {
+            content.style.display = "none";
+            businessSection.style.transition = "none";
+            aboutSection.style.transition = "none";
+            businessSection.classList.remove("visible");
+            aboutSection.classList.remove("visible");
+            gameSection.classList.add("visible");
+            /* Restore transitions for future fade-ins */
+            requestAnimationFrame(function () {
+                businessSection.style.transition = "";
+                aboutSection.style.transition = "";
+            });
+        }, 800);
+
+        /* Fade back in from black */
+        setTimeout(function () {
+            fadeOverlay.style.opacity = "0";
+        }, 800);
+    }
+
+    function goBackHomeFromGame() {
+        if (!isOnGame) return;
+        isOnGame = false;
+        window.scrollTo(0, 0);
+
+        /* Fade to black */
+        fadeOverlay.style.opacity = "1";
+
+        /* After fade completes, switch content */
+        setTimeout(function () {
+            gameSection.style.transition = "none";
+            gameSection.classList.remove("visible");
+            content.style.display = "";
+            /* Restore transition for future fade-ins */
+            requestAnimationFrame(function () {
+                gameSection.style.transition = "";
+            });
+        }, 800);
+
+        /* Fade back in from black */
+        setTimeout(function () {
+            fadeOverlay.style.opacity = "0";
+        }, 800);
+    }
+
+    btnGame.addEventListener("click", function (e) {
+        e.preventDefault();
+        goToGame();
+    });
+    btnBackGame.addEventListener("click", function (e) {
+        e.preventDefault();
+        goBackHomeFromGame();
+    });
+
+    /* =========================
+       GAME INPUT HANDLING
+    =========================== */
+
+    gameSubmit.addEventListener("click", function () {
+        handleGameInput();
+    });
+
+    gameInput.addEventListener("keypress", function (e) {
+        if (e.key === "Enter") {
+            handleGameInput();
+        }
+    });
+
+    function handleGameInput() {
+        const input = gameInput.value.trim();
+        if (!input) return;
+
+        /* Echo user input */
+        gameOutput.textContent += "> " + input + "\n";
+        gameInput.value = "";
+
+        /* Placeholder response - replace with actual game logic from your Java files */
+        gameOutput.textContent += "The RPG game engine is ready. Please share your Main.java and Player.java files so I can port the game logic to JavaScript.\n\n";
     }
 
     function goBackHomeFromAbout() {
@@ -696,7 +921,7 @@
     const btnHome = document.getElementById("btn-home");
 
     function goHome() {
-        if (!isOnBusiness && !isOnAbout) return;
+        if (!isOnBusiness && !isOnAbout && !isOnGame) return;
         window.scrollTo(0, 0);
 
         /* Fade to black */
@@ -707,13 +932,16 @@
             /* Screen is fully black; hide sections instantly without fade-out */
             businessSection.style.transition = "none";
             aboutSection.style.transition = "none";
+            gameSection.style.transition = "none";
             businessSection.classList.remove("visible");
             aboutSection.classList.remove("visible");
+            gameSection.classList.remove("visible");
             content.style.display = "";
             /* Restore transitions for future fade-ins */
             requestAnimationFrame(function () {
                 businessSection.style.transition = "";
                 aboutSection.style.transition = "";
+                gameSection.style.transition = "";
             });
         }, 800);
 
@@ -724,6 +952,7 @@
 
         isOnBusiness = false;
         isOnAbout = false;
+        isOnGame = false;
     }
 
     btnHome.addEventListener("click", goHome);
