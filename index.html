@@ -247,8 +247,24 @@
             background: #333;
         }
 
-        #top-bar .logo {
+        #top-bar .logo.btn-home {
+            background: transparent;
+            color: white;
+            border: 2px solid white;
+            padding: 8px 12px;
+            font-size: 20px;
             cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+
+        #top-bar .logo.btn-home:hover {
+            background: white;
+            color: black;
         }
 
         #top-bar .btn-about {
@@ -283,11 +299,23 @@
             cursor: pointer;
             border-radius: 4px;
             transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
         }
 
         #top-bar .dropbtn:hover {
             background: white;
             color: black;
+        }
+
+        #top-bar .caret {
+            font-size: 14px;
+            transition: transform 0.2s ease;
+        }
+
+        #top-bar .dropdown:hover .caret {
+            transform: rotate(180deg);
         }
 
         #top-bar .dropdown {
@@ -304,7 +332,9 @@
             min-width: 160px;
             box-shadow: 0 8px 16px rgba(0,0,0,0.3);
             z-index: 700;
-            border-top: 3px solid #555;
+            border: 2px solid #555;
+            border-top: 3px solid #777;
+            border-radius: 0 0 4px 4px;
         }
 
         #top-bar .dropdown-content a {
@@ -485,9 +515,9 @@
 
     <!-- TOP BAR (HOME / GAMES / ABOUT) -->
     <header id="top-bar">
-        <div class="logo" id="btn-home">Home</div>
-        <div class="dropdown">
-            <button class="dropbtn">Games</button>
+        <button class="logo btn-home" id="btn-home">🏠</button>
+        <div class="dropdown" style="margin-left: 16px;">
+            <button class="dropbtn">Games <span class="caret">▼</span></button>
             <div class="dropdown-content">
                 <a href="#" class="dropdown-item" id="menu-rpg">RPG</a>
             </div>
