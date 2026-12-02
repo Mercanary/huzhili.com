@@ -97,6 +97,20 @@ function goBackHomeFromGame() {
     /* After fade completes, switch content */
     setTimeout(function () {
         els.gameSection.style.transition = "none";
+        els.gameSection.classList.remove("visible");
+        els.content.style.display = "";
+        /* Restore transition for future fade-ins */
+        requestAnimationFrame(function () {
+            els.gameSection.style.transition = "";
+        });
+    }, 800);
+
+    /* Fade back in from black */
+    setTimeout(function () {
+        els.fadeOverlay.style.opacity = "0";
+    }, 800);
+}
+
 class Player {
     constructor(n, w, s, id, dmg, cr, mp, dp) {
         this.name = n; this.id = id; this.weapon = w; this.damage = dmg; this.critRate = cr;

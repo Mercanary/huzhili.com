@@ -676,7 +676,7 @@
     let isOnBusiness = false;
 
     function goToBusiness() {
-        if (isOnBusiness || isOnGame) return;
+        if (isOnBusiness || (typeof isOnGame !== 'undefined' && isOnGame)) return;
         isOnBusiness = true;
         isOnAbout = false;
         window.scrollTo(0, 0);
@@ -747,7 +747,7 @@
     let isOnAbout = false;
 
     function goToAbout() {
-        if (isOnAbout || isOnGame) return;
+        if (isOnAbout || (typeof isOnGame !== 'undefined' && isOnGame)) return;
         isOnAbout = true;
         isOnBusiness = false;
         window.scrollTo(0, 0);
@@ -816,7 +816,7 @@
     const btnHome = document.getElementById("btn-home");
 
     function goHome() {
-        if (!isOnBusiness && !isOnAbout && !isOnGame) return;
+        if (!isOnBusiness && !isOnAbout && (typeof isOnGame === 'undefined' || !isOnGame)) return;
         window.scrollTo(0, 0);
 
         /* Fade to black */
