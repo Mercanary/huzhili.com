@@ -40,6 +40,7 @@ function getGameElements() {
         businessSection: document.getElementById("business-section"),
         aboutSection: document.getElementById("about-section"),
         gameSection: document.getElementById("game-section"),
+        bottomBar: document.getElementById("bottom-bar"),
         btnGame: document.getElementById("menu-rpg"),
         btnBackGame: document.getElementById("btn-back-game"),
         gameOutput: document.getElementById("game-output"),
@@ -409,6 +410,7 @@ function goToGame() {
     e.isOnAbout = false;
     e.isOnBusiness = false;
     window.scrollTo(0, 0);
+    e.bottomBar.style.display = "none";
     e.fadeOverlay.style.opacity = "1";
     setTimeout(() => {
         e.content.style.display = "none";
@@ -445,6 +447,9 @@ function goBackHomeFromGame() {
     setTimeout(() => {
         e.fadeOverlay.style.opacity = "0";
         clearScreen();
+    }, 800);
+    setTimeout(() => {
+        e.bottomBar.style.display = "flex";
     }, 800);
 }
 

@@ -371,6 +371,7 @@
             height: 90px;
             background: #222;
             color: white;
+            display: flex;
             justify-content: center;
             align-items: center;
             gap: 12px;
@@ -380,7 +381,6 @@
             letter-spacing: 2px;
             border-top: 3px solid #555;
             transition: background 0.3s ease;
-            display: none;
         }
 
         #bottom-bar:hover {
@@ -846,6 +846,7 @@
                 aboutSection.style.transition = "";
                 gameSection.style.transition = "";
             });
+            bottomBar.style.display = "flex";
         }, 800);
 
         /* Fade back in from black */
