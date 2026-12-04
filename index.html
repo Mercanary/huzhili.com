@@ -676,7 +676,7 @@
     let isOnBusiness = false;
 
     function goToBusiness() {
-        if (isOnBusiness) return;
+        if (isOnBusiness || isOnGame) return;
         isOnBusiness = true;
         isOnAbout = false;
         isOnGame = false;
