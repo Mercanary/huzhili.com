@@ -1,5 +1,6 @@
-/* RPG GAME LOGIC */
-let isOnGame = false;
+/* RPG GAME LOGIC (ported from Java Main.java + Player.java) */
+
+var isOnGame = false;
 let gameState = "SETUP_PLAYER_COUNT";
 let players = [];
 let playerCount = 0;
@@ -10,6 +11,7 @@ let pendingTargetConfirm = 0;
 let pendingName = "";
 let pendingWeapon = "";
 let pendingShield = "None";
+let pendingWantsShield = 0;
 let pointsRemaining = 0;
 let damageInvestment = 0;
 let baseCR = 0;
@@ -17,6 +19,20 @@ let baseMP = 0;
 let baseDP = 0;
 let els;
 
+const aryDmgWeights = [
+    20, 23, 26, 29, 32, 35, 38, 41, 44, 47, 50, 47, 44, 41, 38, 35, 32,
+    29, 26, 23, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10
+];
+
+const healValues = [20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40];
+const healWeights = [10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 28, 26, 24, 22, 20, 18, 16, 14, 12, 10];
+
+const legendaryWeapons = ["excalibur","mjolnir","gungnir","masamune","durandal","murasama","throngler","shamshir e zomorrodnegar","sudarshana chakra","ame no murakumo","totsuka no tsurugi"];
+const memeWeapons = ["spoon","flip flop","pool noodle","rubber chicken","throngler","wasabi","throngler","throngler","throngler","throngler","throngler"];
+const shortWeaponExceptions = ["dagger","spear","wand","rapier","kunai","stiletto","throngler","throngler","throngler","throngler","throngler","throngler"];
+const heavyShields = ["tower shield","aegis","bulwark","greatshield","pavise"];
+const lightShields = ["buckler","targe","parrying dagger","round shield"];
+
 function getGameElements() {
     return {
         fadeOverlay: document.getElementById("fade-overlay"),
@@ -31,84 +47,26 @@ function getGameElements() {
         gameSubmit: document.getElementById("game-submit"),
     };
 }
+
 function out(str) { els.gameOutput.textContent += str; els.gameOutput.scrollTop = els.gameOutput.scrollHeight; }
 function outln(str) { if (str === undefined) str = ""; out(str + "\n"); }
 function clearScreen() { els.gameOutput.textContent = ""; }
 function sleep(ms) { return new Promise((resolve) => setTimeout(resolve, ms)); }
 
-function getGameElements() {
-    return {
-        fadeOverlay: document.getElementById("fade-overlay"),
-        content: document.getElementById("content"),
-        businessSection: document.getElementById("business-section"),
-        aboutSection: document.getElementById("about-section"),
-        gameSection: document.getElementById("game-section"),
-        btnGame: document.getElementById("menu-rpg"),
-        btnBackGame: document.getElementById("btn-back-game"),
-        gameOutput: document.getElementById("game-output"),
-        gameInput: document.getElementById("game-input"),
-        gameSubmit: document.getElementById("game-submit"),
-    };
+function getWeightedMethod(baseValue) {
+    const aryValues = [];
+    for (let i = 0; i < 21; i++) aryValues.push(baseValue - 10 + i);
+    let tw = 0; for (const w of aryDmgWeights) tw += w;
+    const rv = Math.floor(Math.random() * tw); let cw = 0;
+    for (let i = 0; i < aryValues.length; i++) { cw += aryDmgWeights[i]; if (rv < cw) return aryValues[i]; }
+    return aryValues[aryValues.length - 1];
 }
 
-function goToGame() {
-    if (isOnGame) return;
-    isOnGame = true;
-
-    const els = getGameElements();
-    els.isOnAbout = false;
-    els.isOnBusiness = false;
-    window.scrollTo(0, 0);
-
-    /* Fade to black */
-    els.fadeOverlay.style.opacity = "1";
-
-    /* After fade completes, switch content */
-    setTimeout(function () {
-        els.content.style.display = "none";
-        els.businessSection.style.transition = "none";
-        els.aboutSection.style.transition = "none";
-        els.businessSection.classList.remove("visible");
-        els.aboutSection.classList.remove("visible");
-        els.gameSection.classList.add("visible");
-        /* Restore transitions for future fade-ins */
-        requestAnimationFrame(function () {
-            els.businessSection.style.transition = "";
-            els.aboutSection.style.transition = "";
-        });
-    }, 800);
-
-    /* Fade back in from black */
-    setTimeout(function () {
-        els.fadeOverlay.style.opacity = "0";
-    }, 800);
-}
-
-function goBackHomeFromGame() {
-    if (!isOnGame) return;
-    isOnGame = false;
-
-    const els = getGameElements();
-    window.scrollTo(0, 0);
-
-    /* Fade to black */
-    els.fadeOverlay.style.opacity = "1";
-
-    /* After fade completes, switch content */
-    setTimeout(function () {
-        els.gameSection.style.transition = "none";
-        els.gameSection.classList.remove("visible");
-        els.content.style.display = "";
-        /* Restore transition for future fade-ins */
-        requestAnimationFrame(function () {
-            els.gameSection.style.transition = "";
-        });
-    }, 800);
-
-    /* Fade back in from black */
-    setTimeout(function () {
-        els.fadeOverlay.style.opacity = "0";
-    }, 800);
+function getWeightedHealMethod() {
+    let tw = 0; for (const w of healWeights) tw += w;
+    const rv = Math.floor(Math.random() * tw); let cw = 0;
+    for (let i = 0; i < healValues.length; i++) { cw += healWeights[i]; if (rv < cw) return healValues[i]; }
+    return healValues[healValues.length - 1];
 }
 
 class Player {
@@ -167,50 +125,7 @@ class Player {
         else{this.DP+=4; this.block=10; this.defendMultiplier=1.25; this.damage=Math.max(1,this.damage-3); outln("Shield equipped! (+4 DP, +10 Block, -3 Damage)");}
     }
 }
-        els.gameSection.classList.remove("visible");
-        els.content.style.display = "";
-        /* Restore transition for future fade-ins */
-        requestAnimationFrame(function () {
-            els.gameSection.style.transition = "";
-        });
-    }, 800);
 
-    /* Fade back in from black */
-    setTimeout(function () {
-        els.fadeOverlay.style.opacity = "0";
-    }, 800);
-}
-
-function handleGameInput() {
-    const els = getGameElements();
-    const input = els.gameInput.value.trim();
-    if (!input) return;
-
-    /* Echo user input */
-    els.gameOutput.textContent += "> " + input + "\n";
-    els.gameInput.value = "";
-
-    /* Placeholder response - replace with actual game logic from your Java files */
-    els.gameOutput.textContent += "The RPG game engine is ready. Please share your Main.java and Player.java files so I can port the game logic to JavaScript.\n\n";
-}
-
-function initGame() {
-    const els = getGameElements();
-
-    els.btnGame.addEventListener("click", function (e) {
-        e.preventDefault();
-        goToGame();
-    });
-
-    els.btnBackGame.addEventListener("click", function (e) {
-        e.preventDefault();
-        goBackHomeFromGame();
-    });
-
-    /* Game input handling */
-    els.gameSubmit.addEventListener("click", function () {
-        handleGameInput();
-    });
 function choiceMethod(prompt){
     return new Promise((resolve)=>{
         const ask=()=>{
@@ -225,6 +140,7 @@ function choiceMethod(prompt){
         }; ask();
     });
 }
+
 function intInput(prompt){
     return new Promise((resolve)=>{
         const ask=()=>{
@@ -239,6 +155,7 @@ function intInput(prompt){
         }; ask();
     });
 }
+
 function intInputMinMax(prompt,min,max){
     return new Promise((resolve)=>{
         const ask=()=>{
@@ -253,19 +170,12 @@ function intInputMinMax(prompt,min,max){
         }; ask();
     });
 }
+
 function setupMainHandler(){
     els.gameSubmit.onclick=()=>handleMainInput();
     els.gameInput.onkeypress=(e)=>{if(e.key==="Enter")els.gameSubmit.click();};
 }
 
-    els.gameInput.addEventListener("keypress", function (e) {
-        if (e.key === "Enter") {
-            handleGameInput();
-        }
-    });
-}
-
-/* isOnGame is globally accessible by name from inline script */
 async function handleMainInput(){
     const raw=els.gameInput.value.trim(); els.gameInput.value="";
     switch(gameState){
@@ -361,13 +271,16 @@ async function handleMainInput(){
         default: outln("Unknown state. Returning to home."); goBackHomeFromGame();
     }
 }
+
 async function setupPlayer(idx){
     clearScreen(); outln(`Current Player: ${idx+1}`); out("Enter your character's name: "); gameState="SETUP_NAME";
 }
+
 function gotoStatSetup(){
     clearScreen(); outln("Enter your character stats (150 points total to disperse):");
     pointsRemaining=150; gameState="SETUP_STATS_DMG"; out("Additional Damage investment (0-20), base of 10 damage: ");
 }
+
 async function startTurnLoop(){
     while(remainingPlayers>1){
         for(let i=0;i<playerCount;i++){
@@ -378,6 +291,7 @@ async function startTurnLoop(){
     }
     await checkWin();
 }
+
 async function runPlayerTurn(playerIdx){
     const p=players[playerIdx];
     clearScreen(); outln(`Current Player: ${p.getName()}`);
@@ -398,6 +312,7 @@ async function runPlayerTurn(playerIdx){
     outln("1 Attack"); outln("2 Use Mana"); outln("3 See stats"); outln("4 Defend"); outln("5 Go back");
     gameState="TURN_ACTION_SELECT"; out("a command #: ");
 }
+
 async function handleTurnAction(choice){
     const p=players[currentPlayerIdx]; const target=players[pendingTarget];
     if(choice===1){
@@ -405,7 +320,7 @@ async function handleTurnAction(choice){
         if(Math.random()*100<p.getCR()){isCrit=true;}
         let fd=dmg; if(isCrit){fd=Math.floor(dmg*1.5); outln("CRITICAL HIT!");}
         outln(`${p.getName()} attacks ${target.getName()}!`);
-        target.takeDamage(p,fd); await sleep(1000); await handlePoisonAndDeath(p,target);
+        target.takeDamage(p,fd); await sleep(1000); await executeTurn();
     } else if(choice===2){ await handleManaMenu(); }
     else if(choice===3){
         outln(`Name: ${target.getName()}`); outln(`Damage: ${target.getDamage()}`);
@@ -414,12 +329,14 @@ async function handleTurnAction(choice){
     } else if(choice===4){ await handleDefend(p); }
     else if(choice===5){ outln("Turn cancelled."); await endTurn(); }
 }
+
 async function handleManaMenu(){
     const p=players[currentPlayerIdx];
     out(`You have ${p.checkMP()} MP`); outln("1: Heal (15  Mana)"); outln("2: Damage boost (30  Mana)");
     outln("3: Poison (25  Mana)"); outln("4: Throw rock (1  Mana)"); outln("5: Go back");
     gameState="TURN_MANA_SELECT"; out("a command #: ");
 }
+
 async function handleManaChoice(c){
     const p=players[currentPlayerIdx]; const target=players[pendingTarget];
     if(c===1){
@@ -440,6 +357,7 @@ async function handleManaChoice(c){
         outln(`${p.getName()} summoned a rock dealing ${Math.abs(rd)} damage .`); await sleep(1000); await endTurn();
     } else if(c===5){ await endTurn(); }
 }
+
 async function handleDefend(p){
     const pct=12.5; const mr=Math.round(p.getMaxMP()*(pct/100.0)); p.changeMP(mr);
     const cd=p.getDP(); const cb=p.getBlockValue(); const mult=p.getDefendMultiplier();
@@ -448,11 +366,9 @@ async function handleDefend(p){
     outln(`${p.getName()} assumes a defensive guard! (+${db} active mitigation) and recovers ${mr} Mana.`);
     await sleep(1000); await endTurn();
 }
-async function handlePoisonAndDeath(attacker,target){
-    if(target.getPoisonDuration()>0){
-        const pd=-target.getPoisonDamage(); target.changeHP(pd); target.decrementPoisonDuration();
-        clearScreen(); outln(`${target.getName()} took ${Math.abs(pd)} poison damage.`); await sleep(1000);
-    }
+
+async function executeTurn(){
+    const p=players[currentPlayerIdx]; const target=players[pendingTarget];
     if(target.getHP()<=30){
         outln("================================================================================");
         outln("Your health has below 30. Use 15  Mana to heal? (1=Yes, 2=No)");
@@ -466,6 +382,7 @@ async function handlePoisonAndDeath(attacker,target){
     if(target.getHP()<=0){target.setIsDead(69); outln(`${target.getName()} has died.`); remainingPlayers--;}
     await endTurn();
 }
+
 async function endTurn(){
     let dc=0; let sp=null;
     for(let c=0;c<playerCount;c++){if(players[c].getIsDead()!==0)dc++; else sp=players[c];}
@@ -475,6 +392,7 @@ async function endTurn(){
     }
     await sleep(1000); await startTurnLoop();
 }
+
 async function checkWin(){
     let dc=0; let sp=null;
     for(let c=0;c<playerCount;c++){if(players[c].getIsDead()!==0)dc++; else sp=players[c];}
@@ -483,19 +401,7 @@ async function checkWin(){
         outln("Game over. Use Back to Home to return.");
     }
 }
-function getWeightedMethod(baseValue){
-    const aryValues=[]; for(let i=0;i<21;i++) aryValues.push(baseValue-10+i);
-    let tw=0; for(const w of aryDmgWeights) tw+=w;
-    const rv=Math.floor(Math.random()*tw); let cw=0;
-    for(let i=0;i<aryValues.length;i++){cw+=aryDmgWeights[i]; if(rv<cw) return aryValues[i];}
-    return aryValues[aryValues.length-1];
-}
-function getWeightedHealMethod(){
-    let tw=0; for(const w of healWeights) tw+=w;
-    const rv=Math.floor(Math.random()*tw); let cw=0;
-    for(let i=0;i<healValues.length;i++){cw+=healWeights[i]; if(rv<cw) return healValues[i];}
-    return healValues[healValues.length-1];
-}
+
 function goToGame() {
     if (isOnGame) return;
     isOnGame = true;
@@ -518,6 +424,7 @@ function goToGame() {
     }, 800);
     setTimeout(() => { e.fadeOverlay.style.opacity = "0"; }, 800);
 }
+
 function goBackHomeFromGame() {
     if (!isOnGame) return;
     isOnGame = false;
@@ -540,6 +447,7 @@ function goBackHomeFromGame() {
         clearScreen();
     }, 800);
 }
+
 function initGame() {
     els = getGameElements();
     els.btnGame.addEventListener("click", (e) => { e.preventDefault(); goToGame(); });
@@ -551,3 +459,5 @@ function initGame() {
     out("Enter number of players: ");
     setupMainHandler();
 }
+
+/* isOnGame is globally accessible by name from inline script */
