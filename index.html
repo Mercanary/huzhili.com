@@ -619,6 +619,10 @@
             /* Make the object appear */
             object.classList.add("appear");
 
+            /* Random slight rotation for flashbang */
+            const randomRot = Math.random() * 10 - 5;
+            object.style.transform = `translate(-50%, -50%) scale(0.8) rotate(${randomRot}deg)`;
+
             /* Play sound slightly before object disappears */
             setTimeout(function () {
                 /* Play click sound (respects dev audio toggle) */
