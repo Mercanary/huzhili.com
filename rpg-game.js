@@ -406,9 +406,9 @@ async function checkWin(){
 function goToGame() {
     if (isOnGame) return;
     isOnGame = true;
+    isOnAbout = false;
+    isOnBusiness = false;
     const e = getGameElements();
-    e.isOnAbout = false;
-    e.isOnBusiness = false;
     window.scrollTo(0, 0);
     e.bottomBar.style.display = "none";
     e.fadeOverlay.style.opacity = "1";
@@ -430,6 +430,8 @@ function goToGame() {
 function goBackHomeFromGame() {
     if (!isOnGame) return;
     isOnGame = false;
+    isOnAbout = false;
+    isOnBusiness = false;
     gameState = "SETUP_PLAYER_COUNT";
     players = [];
     playerCount = 0;
